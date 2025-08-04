@@ -1,0 +1,195 @@
+import React, { useState } from "react";
+import { ShoppingCart, Search, User, LogIn, LogOut } from "lucide-react";
+
+export default function VijayArtJewellery() {
+  const [cart, setCart] = useState([]);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [showCart, setShowCart] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const [products, setProducts] = useState([
+    { name: 'Kundan Necklace Set', price: '₹1,499', category: 'Necklaces', img: '/images/kundan.jpg' },
+    { name: 'Gold Plated Earrings', price: '₹799', category: 'Earrings', img: '/images/earrings.jpg' },
+    { name: 'Bridal Bangle Combo', price: '₹1,999', category: 'Bangles', img: '/images/bangles.jpg' },
+    { name: 'Temple Jewellery Set', price: '₹2,499', category: 'Bridal Sets', img: '/images/temple.jpg' }
+  ]);
+  const [newProduct, setNewProduct] = useState({ name: '', price: '', category: '', img: '' });
+
+  const addToCart = (item) => {
+    setCart([...cart, item]);
+  };
+
+  const addProduct = () => {
+    if (newProduct.name && newProduct.price && newProduct.category && newProduct.img) {
+      setProducts([...products, newProduct]);
+      setNewProduct({ name: '', price: '', category: '', img: '' });
+    }
+  };
+
+  const deleteProduct = (index) => {
+    const updated = [...products];
+    updated.splice(index, 1);
+    setProducts(updated);
+  };
+
+  const filteredProducts = filter === "All" ? products : products.filter(p => p.category === filter);
+
+  return (
+    <div className="min-h-screen bg-white text-gray-800">
+      {/* Top Navbar */}
+      <header className="bg-yellow-50 shadow p-4 flex justify-between items-center sticky top-0 z-50">
+        <h1 className="text-2xl font-bold text-amber-700">vijay_artjewellery</h1>
+        <div className="flex items-center gap-4">
+          <div className="relative w-64">
+            <input
+              type="text"
+              placeholder="Search for jewellery..."
+              className="w-full border border-gray-300 rounded-lg p-2 pl-10 text-sm"
+            />
+            <Search className="absolute top-2.5 left-2.5 w-4 h-4 text-gray-400" />
+          </div>
+          <button onClick={() => setLoggedIn(!loggedIn)}>
+            {loggedIn ? <LogOut className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
+          </button>
+          <button onClick={() => setShowCart(!showCart)} className="relative">
+            <ShoppingCart className="w-5 h-5 cursor-pointer" />
+            <span className="absolute -top-2 -right-2 text-xs bg-red-500 text-white rounded-full px-1">{cart.length}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Cart Page */}
+      {showCart && (
+        <section className="p-6">
+          <h3 className="text-xl font-semibold mb-4">Your Cart</h3>
+          {cart.length === 0 ? (
+            <p className="text-sm">Your cart is empty.</p>
+          ) : (
+            <ul className="space-y-4">
+              {cart.map((item, i) => (
+                <li key={i} className="flex items-center justify-between border-b pb-2">
+                  <span className="text-sm">{item.name}</span>
+                  <span className="text-sm font-semibold">{item.price}</span>
+                </li>
+              ))}
+              <li className="text-right font-bold mt-4 text-sm">
+                Total: ₹{cart.reduce((total, item) => total + parseInt(item.price.replace('₹', '').replace(',', '')), 0)}
+              </li>
+              <button className="mt-4 bg-green-600 text-white text-sm px-4 py-2 rounded">Proceed to Checkout</button>
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Hero Banner */}
+      <section className="bg-[url('/jewellery-banner.jpg')] bg-cover bg-center text-center p-20 text-white">
+        <h2 className="text-4xl font-bold mb-4 drop-shadow">Elegant Imitation Jewellery</h2>
+        <p className="text-lg drop-shadow">Perfect for every occasion. Affordable. Beautiful. Timeless.</p>
+        <button className="mt-6 bg-amber-700 hover:bg-amber-800 px-6 py-2 rounded text-white text-sm">Shop Now</button>
+      </section>
+
+      {/* Filter Bar */}
+      <section className="px-8 pt-4">
+        <div className="flex gap-4 mb-4 text-sm">
+          {['All', 'Necklaces', 'Earrings', 'Bangles', 'Bridal Sets'].map(cat => (
+            <button
+              key={cat}
+              onClick={() => setFilter(cat)}
+              className={`px-4 py-1 rounded ${filter === cat ? 'bg-amber-700 text-white' : 'bg-gray-200'}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Trending Products */}
+      <section className="bg-gray-50 p-8">
+        <h3 className="text-2xl font-semibold mb-6">Products</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {filteredProducts.map((item, i) => (
+            <div key={i} className="border rounded-lg p-4 hover:shadow">
+              <img src={item.img} alt={item.name} className="h-32 w-full object-cover mb-2 rounded" />
+              <p className="text-sm font-medium mb-1">{item.name}</p>
+              <p className="text-xs text-gray-500 mb-2">{item.price}</p>
+              <button
+                className="bg-amber-700 hover:bg-amber-800 text-white px-3 py-1 text-xs rounded w-full"
+                onClick={() => addToCart(item)}
+              >
+                Add to Cart
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Admin Panel */}
+      <section className="p-8 border-t">
+        <h3 className="text-2xl font-semibold mb-4">Admin Panel</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <h4 className="font-semibold mb-2">Add New Product</h4>
+            <input value={newProduct.name} onChange={e => setNewProduct({ ...newProduct, name: e.target.value })} type="text" placeholder="Product Name" className="w-full mb-2 p-2 border rounded text-sm" />
+            <input value={newProduct.price} onChange={e => setNewProduct({ ...newProduct, price: e.target.value })} type="text" placeholder="Price (₹)" className="w-full mb-2 p-2 border rounded text-sm" />
+            <input value={newProduct.category} onChange={e => setNewProduct({ ...newProduct, category: e.target.value })} type="text" placeholder="Category" className="w-full mb-2 p-2 border rounded text-sm" />
+            <input value={newProduct.img} onChange={e => setNewProduct({ ...newProduct, img: e.target.value })} type="text" placeholder="Image URL" className="w-full mb-2 p-2 border rounded text-sm" />
+            <button onClick={addProduct} className="bg-green-600 text-white px-4 py-1 text-sm rounded">Add Product</button>
+          </div>
+
+          <div>
+            <h4 className="font-semibold mb-2">All Products</h4>
+            <ul className="text-sm space-y-2 max-h-48 overflow-auto">
+              {products.map((item, index) => (
+                <li key={index} className="flex justify-between border p-2 rounded">
+                  <span>{item.name}</span>
+                  <button onClick={() => deleteProduct(index)} className="text-red-500">Delete</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Login/Signup Section */}
+      {!loggedIn && (
+        <section className="p-8">
+          <h3 className="text-2xl font-semibold mb-4">Login or Create Account</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="border p-4 rounded">
+              <h4 className="font-semibold mb-2">Login</h4>
+              <input type="email" placeholder="Email" className="w-full mb-2 p-2 border rounded text-sm" />
+              <input type="password" placeholder="Password" className="w-full mb-2 p-2 border rounded text-sm" />
+              <button className="bg-amber-700 text-white px-4 py-1 text-sm rounded">Login</button>
+            </div>
+            <div className="border p-4 rounded">
+              <h4 className="font-semibold mb-2">Sign Up</h4>
+              <input type="text" placeholder="Full Name" className="w-full mb-2 p-2 border rounded text-sm" />
+              <input type="email" placeholder="Email" className="w-full mb-2 p-2 border rounded text-sm" />
+              <input type="password" placeholder="Password" className="w-full mb-2 p-2 border rounded text-sm" />
+              <button className="bg-amber-700 text-white px-4 py-1 text-sm rounded">Sign Up</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* About Section */}
+      <section className="p-8">
+        <h3 className="text-2xl font-semibold mb-4">About Us</h3>
+        <p className="text-sm leading-relaxed max-w-2xl">
+          At vijay_artjewellery, we bring you the best of imitation jewellery crafted with care and tradition. Our mission is to make every woman feel elegant and confident with timeless designs that fit every budget.
+        </p>
+      </section>
+
+      {/* Contact Section */}
+      <section className="bg-gray-50 p-8">
+        <h3 className="text-2xl font-semibold mb-4">Contact Us</h3>
+        <p className="text-sm">📞 +91 98765 43210</p>
+        <p className="text-sm">📧 info@vijayartjewellery.com</p>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-amber-700 text-white text-center p-4 text-sm">
+        &copy; 2025 vijay_artjewellery. All rights reserved.
+      </footer>
+    </div>
+  );
+}
